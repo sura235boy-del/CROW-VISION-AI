@@ -1,3 +1,4 @@
+
 name: Build CROW VISION AI APK
 
 on:
@@ -35,6 +36,26 @@ jobs:
           PROJECT_DIR=$(find extracted -name settings.gradle.kts -printf '%h\n' | head -n 1)
           test -n "$PROJECT_DIR"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Fix Java Kotlin JVM target
+        run: |
+          FILE="$PROJECT_DIR/app/build.gradle.kts"
+          test -f "$FILE"
+          python3 - "$FILE" <<'PY'
+          import sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          s = p.read_text()
+          s = s.replace(
+              "sourceCompatibility = JavaVersion.VERSION_1_8",
+              "sourceCompatibility = JavaVersion.VERSION_17"
+          )
+          s = s.replace(
+              "targetCompatibility = JavaVersion.VERSION_1_8",
+              "targetCompatibility = JavaVersion.VERSION_17"
+          )
+          p.write_text(s)
+          PY
 
       - name: Build APK
         run: |
